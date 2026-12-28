@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dinner Recipes</title>
+<style>
+  :root {
+    --bg: #faf7f2; --card: #ffffff; --ink: #2b2620; --muted: #6f665b; --line: #e6dfd3;
+    --accent: #c2501f; --accent-ink: #ffffff;
+    --veg: #1f7a4d; --veg-bg: #e3f3ea; --non: #a2490f; --non-bg: #fbeadb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1b1814; --card: #25211c; --ink: #f1ebe2; --muted: #b0a597; --line: #3a342c;
+      --accent: #e8794a; --accent-ink: #1b1814;
+      --veg: #6fd4a0; --veg-bg: #1d3a2b; --non: #f0a56d; --non-bg: #402a17;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--card); border-bottom: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; padding: 10px 20px; }
+  header h1 { font-size: 18px; margin: 0; margin-right: auto; }
+  header h1 a { color: inherit; text-decoration: none; }
+  .ctl { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+  .stepper { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .stepper button { border: 0; background: transparent; color: var(--ink); font-size: 18px; width: 34px; height: 34px; cursor: pointer; }
+  .stepper button:hover { background: var(--line); }
+  .stepper output { min-width: 56px; text-align: center; font-weight: 600; color: var(--ink); }
+  .presets button { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 6px;
+    padding: 4px 9px; cursor: pointer; font-size: 13px; margin-left: 4px; }
+  .presets button.on, .seg button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .seg { display: flex; }
+  .seg button { border: 1px solid var(--line); background: transparent; color: var(--ink); padding: 5px 11px; cursor: pointer; font-size: 13px; }
+  .seg button:first-child { border-radius: 6px 0 0 6px; }
+  .seg button:last-child { border-radius: 0 6px 6px 0; border-left: 0; }
+  .layout { display: grid; grid-template-columns: 230px 1fr; max-width: 1100px; margin: 0 auto; }
+  nav { padding: 20px 12px; position: sticky; top: 58px; align-self: start; }
+  nav a { display: block; padding: 8px 12px; border-radius: 8px; color: var(--ink); text-decoration: none; font-size: 15px; }
+  nav a:hover { background: var(--line); }
+  nav a.on { background: var(--accent); color: var(--accent-ink); }
+  nav a span { opacity: .6; margin-right: 6px; }
+  main { padding: 24px 28px 80px; min-width: 0; }
+  main h2 { font-size: 30px; margin: 0 0 4px; }
+  .blurb { color: var(--muted); margin: 0 0 20px; }
+  .sec { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; margin-bottom: 16px; }
+  .sec h3 { margin: 0 0 10px; font-size: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .badge { font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 99px; }
+  .badge.vegan { color: var(--veg); background: var(--veg-bg); }
+  .badge.non { color: var(--non); background: var(--non-bg); }
+  .sec h4 { margin: 14px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  ul.ing { list-style: none; margin: 0; padding: 0; columns: 2 280px; column-gap: 28px; }
+  ul.ing li { padding: 3px 0 3px 26px; position: relative; cursor: pointer; break-inside: avoid; }
+  ul.ing li::before { content: ""; position: absolute; left: 0; top: 7px; width: 14px; height: 14px;
+    border: 1.5px solid var(--muted); border-radius: 4px; }
+  ul.ing li .q { font-weight: 600; }
+  ol.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; }
+  ol.steps li { counter-increment: s; position: relative; padding: 5px 0 5px 36px; cursor: pointer; }
+  ol.steps li::before { content: counter(s); position: absolute; left: 0; top: 6px; width: 24px; height: 24px; border-radius: 50%;
+    background: var(--line); font-size: 13px; font-weight: 600; text-align: center; line-height: 24px; }
+  li.done { opacity: .45; text-decoration: line-through; }
+  .note { color: var(--muted); font-size: 14px; margin: 10px 0 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .card { display: block; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px;
+    color: inherit; text-decoration: none; }
+  .card:hover { border-color: var(--accent); }
+  .card b { font-size: 18px; display: block; margin-bottom: 4px; }
+  .card small { color: var(--muted); }
+  .pager { display: flex; justify-content: space-between; margin-top: 24px; }
+  .pager a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  .pager a:hover { text-decoration: underline; }
+  @media (max-width: 760px) {
+    .layout { grid-template-columns: 1fr; }
+    nav { position: static; display: flex; overflow-x: auto; padding: 8px 12px 0; gap: 4px; }
+    nav a { white-space: nowrap; }
+    main { padding: 16px 16px 60px; }
+  }
+  @media print {
+    header, nav, .pager { display: none; }
+    .layout { display: block; }
+    .sec { break-inside: avoid; border-color: #bbb; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1><a href="#home">Dinner Recipes</a></h1>
+  <div class="ctl">Servings
+    <div class="stepper">
+      <button id="dec" aria-label="Fewer servings">&minus;</button>
+      <output id="srv">6</output>
+      <button id="inc" aria-label="More servings">+</button>
+    </div>
+    <span class="presets" id="presets"></span>
+  </div>
+  <div class="ctl">Show
+    <div class="seg" id="filter">
+      <button data-f="all" class="on">Everything</button>
+      <button data-f="vegan">Vegan only</button>
+    </div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+
+<script>
+/* ---------- DATA ----------
+   Ingredient = [quantity for 6 servings, unit, item]
+   Item text may hold a [singular|plural] token. A null quantity means "to taste" (no scaling).
+   Section.v = true means vegan. */
+const BASE = 6;
+
+const RECIPES = [
+{
+  id: "tacos", title: "Taco bar",
+  blurb: "One vegan filling, one meat filling, shared toppings. Everyone builds their own.",
+  sections: [
+    { name: "Jackfruit carnitas", v: true,
+      ing: [
+        [2, "", "[can|cans] (20 oz each) young green jackfruit in brine"],
+        [1, "tbsp", "oil"], [1, "tsp", "cumin"], [1, "tsp", "smoked paprika"],
+        [1, "tsp", "garlic powder"], [1, "tsp", "chili powder"], [0.5, "tsp", "salt"],
+        [0.5, "cup", "veggie broth"], [1, "tbsp", "lime juice"] ],
+      steps: [
+        "Drain the jackfruit. Rinse it.",
+        "Cut off the hard cores. Shred the rest with 2 forks.",
+        "Heat the oil in a large skillet on medium. Add the jackfruit. Cook 5 min.",
+        "Add the cumin, smoked paprika, garlic powder, chili powder, and salt.",
+        "Add the broth and lime juice. Cover and simmer 20 min. Mash the pieces as they soften.",
+        "Spread on a sheet pan. Broil 5 min for crisp edges." ] },
+    { name: "Chicken", v: false,
+      ing: [
+        [1.5, "lb", "boneless chicken thighs"], [1, "tsp", "cumin"], [1, "tsp", "smoked paprika"],
+        [1, "tsp", "garlic powder"], [1, "tsp", "chili powder"], [2, "tbsp", "lime juice"], [1, "tsp", "salt"] ],
+      steps: [
+        "Rub the chicken with the spices, lime juice, and salt.",
+        "Cook in a skillet on medium-high, 6 min per side, until 165°F inside.",
+        "Rest 5 min. Slice." ] },
+    { name: "Cashew crema", v: true,
+      ing: [ [1, "cup", "raw cashews"], [0.5, "cup", "water"], [2, "tbsp", "lime juice"], [0.5, "tsp", "salt"], [1, "", "small garlic [clove|cloves]"] ],
+      steps: [
+        "Soak the cashews in hot water for 30 min. Drain.",
+        "Blend all items for 2 min, until smooth." ],
+      note: "Use a bigger batch for the baked potato bar (recipe 3)." },
+    { name: "Slaw and fixings", v: true,
+      ing: [
+        [3, "cup", "shredded cabbage"], [0.25, "cup", "chopped cilantro"], [2, "tbsp", "lime juice"], [0.5, "tsp", "salt"],
+        [3, "", "ripe [avocado|avocados] (for guacamole)"], [15, "", "corn tortillas"], [1.5, "cup", "salsa"] ],
+      steps: [
+        "Toss the cabbage with the cilantro, lime juice, and salt.",
+        "Mash the avocados with a squeeze of lime and a pinch of salt.",
+        "Warm the tortillas in a dry skillet, 30 sec per side." ] },
+    { name: "Cheese", v: false,
+      ing: [ [1.5, "cup", "shredded cheese"] ],
+      steps: [ "Put the cheese in a bowl on the side." ] }
+  ]
+},
+{
+  id: "mac", title: "Mac-n-cheese bar",
+  blurb: "Cook one batch of pasta. Split it into two pots: vegan cashew sauce and dairy cheddar sauce.",
+  sections: [
+    { name: "Pasta (shared)", v: true,
+      ing: [ [1, "lb", "elbow macaroni (egg-free)"] ],
+      steps: [
+        "Cook the macaroni in salted water until al dente. Drain.",
+        "Split it into 2 pots, half in each." ] },
+    { name: "Vegan cashew sauce", v: true,
+      ing: [
+        [1, "cup", "raw cashews"], [1.25, "cup", "unsweetened plant milk"], [0.25, "cup", "nutritional yeast"],
+        [1, "tbsp", "lemon juice"], [1, "tsp", "salt"], [0.5, "tsp", "garlic powder"],
+        [0.5, "tsp", "mustard powder"], [0.25, "tsp", "turmeric"] ],
+      steps: [
+        "Soak the cashews in hot water for 30 min. Drain.",
+        "Blend all sauce items for 2 min, until smooth.",
+        "Pour into a pot. Heat on medium 3 min. Stir often.",
+        "Fold in one pot of pasta." ] },
+    { name: "Dairy cheddar sauce", v: false,
+      ing: [
+        [2, "tbsp", "butter"], [2, "tbsp", "flour"], [1.5, "cup", "milk"],
+        [2, "cup", "shredded sharp cheddar (8 oz)"], [0.5, "tsp", "mustard powder"], [0.5, "tsp", "salt"] ],
+      steps: [
+        "Melt the butter in a pot on medium. Whisk in the flour. Cook 1 min.",
+        "Slowly whisk in the milk. Cook 5 min, until it coats a spoon.",
+        "Remove from heat. Stir in the cheddar, mustard powder, and salt.",
+        "Fold in the other pot of pasta." ] },
+    { name: "Toppings", v: true,
+      ing: [
+        [1, "lb", "broccoli florets"], [1, "tbsp", "oil"], [0.5, "tsp", "salt"],
+        [1, "cup", "crispy fried onions"] ],
+      steps: [
+        "Heat the oven to 400°F.",
+        "Toss the broccoli with the oil and salt. Roast 15 min.",
+        "Serve with the crispy onions, and BBQ jackfruit or pulled pork from recipe 7." ] }
+  ]
+},
+{
+  id: "potato", title: "Loaded baked potato bar",
+  blurb: "Baked russets with two chilis and a long list of toppings.",
+  sections: [
+    { name: "Potatoes", v: true,
+      ing: [ [6, "", "large russet [potato|potatoes]"], [1, "tbsp", "oil"], [1, "tsp", "salt"] ],
+      steps: [
+        "Heat the oven to 425°F.",
+        "Scrub the potatoes. Prick each one 4 times with a fork.",
+        "Rub with the oil and salt.",
+        "Bake on the oven rack 50–60 min, until the inside reaches 205°F." ] },
+    { name: "Bean chili", v: true,
+      ing: [
+        [1, "tbsp", "oil"], [1, "", "onion, diced"], [3, "", "garlic [clove|cloves], minced"],
+        [2, "tbsp", "chili powder"], [1, "tsp", "cumin"], [1, "", "[can|cans] (15 oz) diced tomatoes"],
+        [2, "", "[can|cans] (15 oz) beans, drained (kidney and black)"], [1, "cup", "veggie broth"], [0.5, "tsp", "salt"] ],
+      steps: [
+        "Heat the oil in a pot. Cook the onion 5 min.",
+        "Add the garlic, chili powder, and cumin. Cook 1 min.",
+        "Add the tomatoes, beans, broth, and salt.",
+        "Simmer 25 min." ] },
+    { name: "Beef topping", v: false,
+      ing: [ [1, "lb", "ground beef"], [1, "tbsp", "chili powder"], [0.5, "tsp", "cumin"], [0.5, "tsp", "salt"] ],
+      steps: [ "Brown the beef with the spices. Drain the fat. Serve it as a topping." ] },
+    { name: "Vegan toppings", v: true,
+      ing: [ [1, "lb", "broccoli florets"], [1, "cup", "vegan sour cream or cashew crema"], [6, "", "scallions, sliced"] ],
+      steps: [ "Steam the broccoli for 5 min.", "Set out all toppings in bowls." ] },
+    { name: "Meat and dairy toppings", v: false,
+      ing: [ [1.5, "cup", "shredded cheddar"], [0.5, "cup", "bacon bits"] ],
+      steps: [ "Set out in bowls. Keep the spoons separate." ] }
+  ]
+},
+{
+  id: "ramen", title: "Miso ramen",
+  blurb: "Mushroom-miso broth. Tofu for everyone. Eggs and pork as add-ons.",
+  sections: [
+    { name: "Broth", v: true,
+      ing: [
+        [2, "tbsp", "oil"], [8, "oz", "shiitake mushrooms, sliced"], [6, "", "garlic [clove|cloves], minced"],
+        [2, "tbsp", "grated ginger"], [8, "cup", "veggie broth"], [0.33, "cup", "white miso"],
+        [2, "tbsp", "soy sauce"], [1, "tbsp", "sesame oil"] ],
+      steps: [
+        "Heat the oil in a large pot. Cook the mushrooms 5 min.",
+        "Add the garlic and ginger. Cook 1 min.",
+        "Add the veggie broth. Simmer 15 min.",
+        "Ladle 1 cup of hot broth into a bowl. Whisk in the miso until smooth. Pour it back into the pot.",
+        "Do not boil after this step. Boiling dulls the miso flavor.",
+        "Stir in the soy sauce and sesame oil." ] },
+    { name: "Tofu", v: true,
+      ing: [ [14, "oz", "extra-firm tofu"], [1, "tbsp", "oil"], [1, "tbsp", "soy sauce"] ],
+      steps: [
+        "Press the tofu for 15 min. Cut into cubes.",
+        "Fry in the oil for 8 min.",
+        "Add the soy sauce for the last minute." ] },
+    { name: "Noodles and bowls", v: true,
+      ing: [
+        [12, "oz", "dried ramen noodles (egg-free)"], [4, "", "baby bok choy, halved"],
+        [1, "cup", "corn"], [4, "", "scallions, sliced"], [2, "", "nori [sheet|sheets], cut in strips"] ],
+      steps: [
+        "Cook the noodles in a separate pot of water. Drain. Do not cook them in the broth.",
+        "Simmer the bok choy in the broth for 2 min.",
+        "Put noodles in each bowl. Add broth, tofu, bok choy, and corn.",
+        "Top with scallions and nori." ] },
+    { name: "Egg and pork add-ons", v: false,
+      ing: [ [6, "", "[egg|eggs]"], [12, "oz", "sliced roast pork or chashu"] ],
+      steps: [
+        "Boil the eggs 6½ min. Cool in ice water. Peel. Halve.",
+        "Add the eggs and pork to the bowls that want them." ] }
+  ]
+},
+{
+  id: "sliders", title: "BBQ pulled jackfruit and pork sliders",
+  blurb: "Same sauce on both. Vegan cornbread and slaw on the side.",
+  sections: [
+    { name: "BBQ jackfruit", v: true,
+      ing: [
+        [2, "", "[can|cans] (20 oz each) young green jackfruit"], [1, "tbsp", "oil"],
+        [1, "tsp", "smoked paprika"], [1, "cup", "BBQ sauce (check the label)"], [0.5, "cup", "water"] ],
+      steps: [
+        "Drain and rinse the jackfruit. Cut off the cores. Shred with 2 forks.",
+        "Cook in the oil for 5 min. Add the smoked paprika.",
+        "Add the BBQ sauce and water. Simmer 20 min. Mash as it softens." ] },
+    { name: "Pulled pork", v: false,
+      ing: [
+        [3, "lb", "pork shoulder"], [2, "tbsp", "brown sugar"], [1, "tbsp", "paprika"], [2, "tsp", "salt"],
+        [1, "tsp", "garlic powder"], [1, "tsp", "pepper"], [0.5, "cup", "water (oven method only)"], [1, "cup", "BBQ sauce"] ],
+      steps: [
+        "Rub the pork with the brown sugar, paprika, salt, garlic powder, and pepper.",
+        "Slow cooker: cook on low for 8 hours.",
+        "Oven: cover in a Dutch oven with the water. Bake at 300°F for 4 hours.",
+        "Shred the pork. Mix with the BBQ sauce." ] },
+    { name: "Slaw", v: true,
+      ing: [ [4, "cup", "shredded cabbage"], [0.33, "cup", "vegan mayo"], [2, "tbsp", "apple cider vinegar"], [1, "tbsp", "sugar"], [0.5, "tsp", "salt"] ],
+      steps: [ "Mix all items. Chill until you serve." ] },
+    { name: "Vegan cornbread", v: true,
+      ing: [
+        [1, "cup", "cornmeal"], [1, "cup", "flour"], [0.25, "cup", "sugar"], [1, "tbsp", "baking powder"], [0.5, "tsp", "salt"],
+        [1, "cup", "unsweetened plant milk"], [0.33, "cup", "oil"], [0.25, "cup", "unsweetened applesauce"], [1, "tbsp", "apple cider vinegar"] ],
+      steps: [
+        "Heat the oven to 400°F. Grease a 9-inch square pan.",
+        "Mix the cornmeal, flour, sugar, baking powder, and salt.",
+        "Add the plant milk, oil, applesauce, and vinegar. Stir until just combined.",
+        "Bake 20–25 min, until a toothpick comes out clean." ],
+      note: "One batch fills one 9-inch pan. Above 9 servings, make a second batch in a second pan." },
+    { name: "Buns", v: true,
+      ing: [ [12, "", "slider buns (check the label)"] ],
+      steps: [ "Toast the buns. Fill with jackfruit or pork. Add slaw." ] }
+  ]
+},
+{
+  id: "fajitas", title: "Sheet-pan fajitas",
+  blurb: "Two pans, so the vegan pan never touches the meat.",
+  sections: [
+    { name: "Vegan pan: portobello", v: true,
+      ing: [
+        [12, "oz", "portobello mushrooms, sliced"], [3, "", "bell [pepper|peppers], sliced"], [1, "", "large red onion, sliced"],
+        [2, "tbsp", "oil"], [1, "tbsp", "chili powder"], [1, "tsp", "cumin"], [0.5, "tsp", "smoked paprika"],
+        [0.5, "tsp", "garlic powder"], [0.5, "tsp", "salt"], [0.25, "tsp", "oregano"], [0.5, "", "lime, juiced"] ],
+      steps: [
+        "Heat the oven to 425°F.",
+        "Toss the vegetables with the oil, spices, and lime juice.",
+        "Spread on a sheet pan.",
+        "Roast 20 min. Stir at 10 min." ] },
+    { name: "Meat pan: chicken or steak", v: false,
+      ing: [
+        [1.5, "lb", "chicken breast or flank steak, in strips"], [2, "", "bell [pepper|peppers], sliced"], [1, "", "onion, sliced"],
+        [2, "tbsp", "oil"], [1, "tbsp", "chili powder"], [1, "tsp", "cumin"], [0.5, "tsp", "smoked paprika"],
+        [0.5, "tsp", "garlic powder"], [0.5, "tsp", "salt"], [0.25, "tsp", "oregano"], [0.5, "", "lime, juiced"] ],
+      steps: [
+        "Toss the meat and vegetables with the oil, spices, and lime juice.",
+        "Spread on a second sheet pan. Do not share a pan with the vegan batch.",
+        "Roast 20–22 min, until the chicken reaches 165°F." ] },
+    { name: "To serve", v: true,
+      ing: [ [12, "", "flour tortillas (check for lard)"], [3, "cup", "cooked rice"], [1, "", "[can|cans] (15 oz) black beans, warmed"] ],
+      steps: [ "Warm the tortillas.", "Serve with the rice, beans, guacamole, and cashew crema from recipe 1." ] }
+  ]
+}
+];
+
+/* ---------- STATE ---------- */
+let servings = BASE;
+let onlyVegan = false;
+const PRESETS = [2, 4, 6, 8, 12];
+
+/* ---------- FORMAT ---------- */
+const FR = [[0,""],[1/8,"⅛"],[1/4,"¼"],[1/3,"⅓"],[3/8,"⅜"],[1/2,"½"],[5/8,"⅝"],[2/3,"⅔"],[3/4,"¾"],[7/8,"⅞"],[1,""]];
+function fmt(n, countItem) {
+  if (countItem) n = Math.max(0.5, Math.round(n * 2) / 2);
+  if (n >= 20) return String(Math.round(n));
+  let whole = Math.floor(n), rem = n - whole;
+  let best = FR[0], d = 9;
+  for (const f of FR) { const x = Math.abs(f[0] - rem); if (x < d) { d = x; best = f; } }
+  if (best[0] === 1) { whole += 1; best = FR[0]; }
+  if (whole === 0 && best[0] === 0) return "⅛";
+  return (whole ? whole : "") + best[1];
+}
+function plural(item, shown) {
+  return item.replace(/\[([^|\]]+)\|([^\]]+)\]/g, (_, s, p) => shown <= 1 ? s : p);
+}
+function ingHTML([q, unit, item]) {
+  const scaled = q * servings / BASE;
+  const shown = Math.round(scaled * 8) / 8;
+  const qty = fmt(scaled, unit === "");
+  const u = unit ? " " + unit : "";
+  const val = unit === "" ? Math.max(0.5, Math.round(scaled * 2) / 2) : shown;
+  return `<li><span class="q">${qty}${u}</span> ${plural(item, val)}</li>`;
+}
+
+/* ---------- RENDER ---------- */
+const $ = s => document.querySelector(s);
+const route = () => (location.hash || "#home").slice(1);
+
+function renderNav() {
+  const r = route();
+  $("#nav").innerHTML = `<a href="#home" class="${r === "home" ? "on" : ""}">All recipes</a>` +
+    RECIPES.map((x, i) => `<a href="#${x.id}" class="${r === x.id ? "on" : ""}"><span>${i + 1}</span>${x.title}</a>`).join("");
+}
+
+function badge(v) {
+  return v ? `<span class="badge vegan">Vegan</span>` : `<span class="badge non">Has meat, dairy, or egg</span>`;
+}
+
+function renderMain() {
+  const r = route();
+  const i = RECIPES.findIndex(x => x.id === r);
+  if (i < 0) {
+    $("#main").innerHTML = `<h2>Dinner recipes</h2>
+      <p class="blurb">Pick a recipe. Use the controls at the top to change servings or hide non-vegan parts. Click any ingredient or step to cross it off.</p>
+      <div class="grid">${RECIPES.map((x, k) => `<a class="card" href="#${x.id}"><b>${k + 1}. ${x.title}</b><small>${x.blurb}</small></a>`).join("")}</div>`;
+    return;
+  }
+  const x = RECIPES[i];
+  const secs = x.sections.filter(s => !onlyVegan || s.v);
+  const prev = RECIPES[i - 1], next = RECIPES[i + 1];
+  $("#main").innerHTML = `<h2>${x.title}</h2><p class="blurb">${x.blurb} Serves ${servings}.</p>` +
+    secs.map(s => `<section class="sec"><h3>${s.name} ${badge(s.v)}</h3>
+      <h4>Ingredients</h4><ul class="ing">${s.ing.map(ingHTML).join("")}</ul>
+      <h4>Steps</h4><ol class="steps">${s.steps.map(t => `<li>${t}</li>`).join("")}</ol>
+      ${s.note ? `<p class="note">${s.note}</p>` : ""}</section>`).join("") +
+    `<div class="pager"><span>${prev ? `<a href="#${prev.id}">&larr; ${prev.title}</a>` : ""}</span><span>${next ? `<a href="#${next.id}">${next.title} &rarr;</a>` : ""}</span></div>`;
+}
+
+function renderCtl() {
+  $("#srv").textContent = servings;
+  $("#presets").innerHTML = PRESETS.map(n => `<button data-n="${n}" class="${n === servings ? "on" : ""}">${n}</button>`).join("");
+  document.querySelectorAll("#filter button").forEach(b => b.classList.toggle("on", (b.dataset.f === "vegan") === onlyVegan));
+}
+
+function render() { renderCtl(); renderNav(); renderMain(); }
+
+/* ---------- EVENTS ---------- */
+$("#dec").onclick = () => { servings = Math.max(1, servings - 1); render(); };
+$("#inc").onclick = () => { servings = Math.min(40, servings + 1); render(); };
+$("#presets").onclick = e => { const n = e.target.dataset.n; if (n) { servings = +n; render(); } };
+$("#filter").onclick = e => { const f = e.target.dataset.f; if (f) { onlyVegan = f === "vegan"; render(); } };
+$("#main").onclick = e => { const li = e.target.closest("li"); if (li) li.classList.toggle("done"); };
+window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
+render();
+</script>
+</body>
+</html>
