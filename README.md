@@ -1,6 +1,6 @@
 # Menu ideas
 
-A single-page recipe site for 6 dinners. It works for mixed tables of vegan and non-vegan eaters.
+A single-page recipe site for 7 dinners. It works for mixed tables of vegan and non-vegan eaters.
 
 The page has:
 - A sidebar and Prev/Next links to move between recipes.
@@ -16,6 +16,7 @@ The page has:
 4. Miso ramen
 5. BBQ pulled jackfruit and pork sliders
 6. Sheet-pan fajitas
+7. Baked mac-n-cheese (adapted from [Alton Brown](https://altonbrown.com/recipes/baked-macaroni-and-cheese/))
 
 ## View it
 
@@ -26,7 +27,14 @@ The page has:
 
 All recipe data is in the `RECIPES` list near the top of the `<script>` block in `index.html`.
 
-Each recipe has `sections`. Each section has:
+Each recipe has an `id`, `title`, `blurb`, and `sections`. It can also have:
+
+| Field | Meaning |
+|---|---|
+| `base` | Servings that the ingredient amounts are written for. Default is 6. |
+| `source` | `{ text, url }`. The page shows it as a "Source" link. |
+
+Each section has:
 
 | Field | Meaning |
 |---|---|
@@ -37,7 +45,8 @@ Each recipe has `sections`. Each section has:
 | `note` | Optional note under the section. |
 
 Rules for ingredients:
-- The quantity is for 6 servings (`BASE`). The page scales it.
+- The quantity is for the recipe's `base` servings (6 if not set). The page scales it.
+- Use `null` as the quantity for items with no amount, such as "water to cover".
 - Use `""` as the unit for counted items, such as `[6, "", "large russet [potato|potatoes]"]`.
 - Write `[singular|plural]` in the item text. The page picks the right word for the scaled amount.
 - Do not write amounts inside step text. The page does not scale them.

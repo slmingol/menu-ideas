@@ -333,6 +333,61 @@ const RECIPES = [
       ing: [ [12, "", "flour tortillas (check for lard)"], [3, "cup", "cooked rice"], [1, "", "[can|cans] (15 oz) black beans, warmed"] ],
       steps: [ "Warm the tortillas.", "Serve with the rice, beans, guacamole, and cashew crema from recipe 1." ] }
   ]
+},
+{
+  id: "bakedmac", title: "Baked mac-n-cheese (Alton Brown)",
+  blurb: "Creamy baked macaroni with a toasted panko and cheese top. Active time 30 min. Total time 1 hour. Not vegan.",
+  base: 8,
+  source: { text: "Alton Brown, Baked Macaroni and Cheese-Reloaded", url: "https://altonbrown.com/recipes/baked-macaroni-and-cheese/" },
+  sections: [
+    { name: "Infused milk", v: false,
+      ing: [
+        [1.5, "cup", "whole milk"], [1.5, "cup", "half and half"], [1, "", "large shallot, minced"],
+        [1, "tbsp", "dry mustard"], [1, "", "bay [leaf|leaves]"] ],
+      steps: [
+        "Heat the oven to 350°F. Lightly butter a 9×13-inch baking dish.",
+        "Put the milk, half and half, shallot, mustard, and bay leaf in a 3-quart saucepan.",
+        "Heat on medium-low, stirring now and then, until the milk reaches about 175°F (about 5 min). Do not boil.",
+        "Remove from heat. Cover. Let it steep 10 min.",
+        "Remove the bay leaf. Keep the milk warm and covered." ] },
+    { name: "Pasta", v: false,
+      ing: [
+        [9, "oz", "dried cavatappi pasta"], [2, "tsp", "kosher salt"], [null, "", "cold water, just enough to cover the pasta"] ],
+      steps: [
+        "Put the pasta and salt in a 3-quart saucepan. Add just enough cold water to cover.",
+        "Bring to a boil on medium-high. Stir often. Cook until the pasta is just barely al dente.",
+        "Drain over a large bowl to catch the cooking water. Set the pasta aside.",
+        "Keep ½ cup of the pasta water and let it cool." ] },
+    { name: "Cheese sauce", v: false,
+      ing: [
+        [23, "g", "unsalted butter"], [23, "g", "all-purpose flour"], [1.5, "tsp", "sweet paprika"],
+        [1, "", "large [egg|eggs]"], [0.5, "cup", "reserved pasta cooking water, cooled"],
+        [5, "oz", "sharp cheddar (not aged), freshly grated"], [5, "oz", "Monterey Jack, freshly grated"],
+        [1, "tsp", "freshly ground white pepper"] ],
+      steps: [
+        "Melt the butter in a 3-quart saucepan on medium-low. Whisk in the flour.",
+        "Cook, stirring often, 1½ to 2 min, until pale blonde with no raw-flour smell.",
+        "Turn the heat to low. Add the paprika. Stir 20 to 30 sec.",
+        "Add the warm milk a little at a time. Start with a small amount and whisk to a smooth paste. Then add the rest.",
+        "Bring to a very gentle simmer. Whisk often. Cook about 3 min, until the sauce coats the back of a spoon.",
+        "Remove from heat. Let the sauce cool to 145–150°F.",
+        "Whisk the egg in a medium bowl until smooth. Whisk constantly while you drizzle in the cooled pasta water. Start with a few drops, then a thin stream.",
+        "Whisk the egg mixture into the warm sauce until smooth. Do not return the pan to the burner.",
+        "Mix the cheddar and the Monterey Jack for the sauce. Stir them into the sauce in 4 equal portions. Stir gently after each one. The cheese does not need to melt fully.",
+        "Stir in the white pepper. Add more salt if you want.",
+        "Fold in the pasta until it is well coated. Pour into the baking dish. Cover with a kitchen towel while you make the topping." ],
+      note: "Use a 9×13-inch dish for 8 servings. Use a smaller dish for fewer, or 2 dishes for more than 12." },
+    { name: "Topping and bake", v: false,
+      ing: [
+        [3, "tbsp", "unsalted butter, melted"], [1, "cup", "panko breadcrumbs"], [0.5, "tsp", "kosher salt"],
+        [3, "oz", "Monterey Jack, freshly grated"] ],
+      steps: [
+        "Melt the butter in a 10-inch skillet on medium. Add the panko and salt.",
+        "Toast, stirring often, about 3 min, until golden brown.",
+        "Remove the towel from the dish. Sprinkle on the Monterey Jack. Add the panko.",
+        "Bake about 15 min, until the center reaches 155°F.",
+        "Move to a rack. Rest about 5 min, until the center reaches 160°F." ] }
+  ]
 }
 ];
 
@@ -356,11 +411,12 @@ function fmt(n, countItem) {
 function plural(item, shown) {
   return item.replace(/\[([^|\]]+)\|([^\]]+)\]/g, (_, s, p) => shown <= 1 ? s : p);
 }
-function ingHTML([q, unit, item]) {
-  const scaled = q * servings / BASE;
+function ingHTML([q, unit, item], base) {
+  if (q === null) return `<li>${plural(item, 2)}</li>`;
+  const scaled = q * servings / base;
   const shown = Math.round(scaled * 8) / 8;
   const qty = fmt(scaled, unit === "");
-  const u = unit ? " " + unit : "";
+  const u = unit ? " " + (unit === "cup" && shown > 1 ? "cups" : unit) : "";
   const val = unit === "" ? Math.max(0.5, Math.round(scaled * 2) / 2) : shown;
   return `<li><span class="q">${qty}${u}</span> ${plural(item, val)}</li>`;
 }
@@ -391,9 +447,13 @@ function renderMain() {
   const x = RECIPES[i];
   const secs = x.sections.filter(s => !onlyVegan || s.v);
   const prev = RECIPES[i - 1], next = RECIPES[i + 1];
-  $("#main").innerHTML = `<h2>${x.title}</h2><p class="blurb">${x.blurb} Serves ${servings}.</p>` +
+  const base = x.base || BASE;
+  const srcNote = x.source ? ` Source: <a href="${x.source.url}" target="_blank" rel="noopener">${x.source.text}</a>.` : "";
+  const baseNote = base !== BASE && servings !== base ?` The original recipe makes ${base}. Set servings to ${base} for the original amounts.` : "";
+  $("#main").innerHTML = `<h2>${x.title}</h2><p class="blurb">${x.blurb} Serves ${servings}.${baseNote}${srcNote}</p>` +
+    (secs.length ? "" : `<p class="note">This recipe has no vegan version. Switch the filter to Everything.</p>`) +
     secs.map(s => `<section class="sec"><h3>${s.name} ${badge(s.v)}</h3>
-      <h4>Ingredients</h4><ul class="ing">${s.ing.map(ingHTML).join("")}</ul>
+      <h4>Ingredients</h4><ul class="ing">${s.ing.map(i => ingHTML(i, base)).join("")}</ul>
       <h4>Steps</h4><ol class="steps">${s.steps.map(t => `<li>${t}</li>`).join("")}</ol>
       ${s.note ? `<p class="note">${s.note}</p>` : ""}</section>`).join("") +
     `<div class="pager"><span>${prev ? `<a href="#${prev.id}">&larr; ${prev.title}</a>` : ""}</span><span>${next ? `<a href="#${next.id}">${next.title} &rarr;</a>` : ""}</span></div>`;
