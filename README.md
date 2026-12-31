@@ -67,4 +67,6 @@ To publish a change:
 2. Run `git push`.
 3. On `docker-host-01`, as user `slm`, run `cd /volume2/home/sam/lighttpd/www/menu-ideas && git pull`.
 
+`deploy/Makefile` is a copy of the Makefile that runs one level up, in `/volume2/home/sam/lighttpd/www`. That Makefile pulls every git site in that directory with `make pull`. The copy here is for reference. The host copy is the one that runs. If you change one, copy it to the other by hand.
+
 The host's `~/.gitconfig` rewrites `https://github.com/` URLs to SSH. That SSH key has no access to this repo. The clone has a repo-local rule in `.git/config` that keeps this repo on HTTPS. Do not remove it.
