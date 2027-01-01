@@ -6,6 +6,9 @@ The page has:
 - A sidebar and Prev/Next links to move between recipes.
 - A servings control that rescales every ingredient amount.
 - A "Vegan only" filter that hides meat, dairy, and egg sections.
+- A US or Metric switch. Metric changes cups to mL, oz and lb to g, and °F, inches, and quarts in the steps.
+- "Dual units": a second measure next to the main one, such as `1 cup (about 4 oz) flour` or `5 oz (about 1¼ cups) cheddar`.
+  The page remembers both choices in the browser.
 - Click-to-cross-off for ingredients and steps.
 
 ## Recipes
@@ -46,12 +49,17 @@ Each section has:
 | `steps` | List of step strings. |
 | `note` | Optional note under the section. |
 
+An ingredient can have a fourth item, `{ gpc: N }`. It gives the grams in 1 cup of that ingredient.
+The page uses it for Dual units, in both directions: cups to weight and weight to cups.
+Example: `[1, "cup", "flour", { gpc: 120 }]`. Densities are approximate, so the page writes "about".
+
 Rules for ingredients:
 - The quantity is for the recipe's `base` servings (6 if not set). The page scales it.
 - Use `null` as the quantity for items with no amount, such as "water to cover".
 - Use `""` as the unit for counted items, such as `[6, "", "large russet [potato|potatoes]"]`.
 - Write `[singular|plural]` in the item text. The page picks the right word for the scaled amount.
 - Do not write amounts inside step text. The page does not scale them.
+  Metric mode does convert `°F`, `N-inch`, `N-quart`, `N oz`, and `N cup` in steps, notes, and item names.
 
 ## Limits
 

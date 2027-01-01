@@ -56,6 +56,7 @@
   ul.ing li::before { content: ""; position: absolute; left: 0; top: 7px; width: 14px; height: 14px;
     border: 1.5px solid var(--muted); border-radius: 4px; }
   ul.ing li .q { font-weight: 600; }
+  ul.ing li .alt { color: var(--muted); font-size: .92em; }
   ol.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; }
   ol.steps li { counter-increment: s; position: relative; padding: 5px 0 5px 36px; cursor: pointer; }
   ol.steps li::before { content: counter(s); position: absolute; left: 0; top: 6px; width: 24px; height: 24px; border-radius: 50%;
@@ -94,6 +95,18 @@
       <button id="inc" aria-label="More servings">+</button>
     </div>
     <span class="presets" id="presets"></span>
+  </div>
+  <div class="ctl">Units
+    <div class="seg" id="units">
+      <button data-u="us" class="on">US</button>
+      <button data-u="metric">Metric</button>
+    </div>
+  </div>
+  <div class="ctl">Dual units
+    <div class="seg" id="dual">
+      <button data-a="1" class="on">On</button>
+      <button data-a="0">Off</button>
+    </div>
   </div>
   <div class="ctl">Show
     <div class="seg" id="filter">
@@ -141,21 +154,21 @@ const RECIPES = [
         "Cook in a skillet on medium-high, 6 min per side, until 165°F inside.",
         "Rest 5 min. Slice." ] },
     { name: "Cashew crema", v: true,
-      ing: [ [1, "cup", "raw cashews"], [0.5, "cup", "water"], [2, "tbsp", "lime juice"], [0.5, "tsp", "salt"], [1, "", "small garlic [clove|cloves]"] ],
+      ing: [ [1, "cup", "raw cashews", {gpc: 140}], [0.5, "cup", "water"], [2, "tbsp", "lime juice"], [0.5, "tsp", "salt"], [1, "", "small garlic [clove|cloves]"] ],
       steps: [
         "Soak the cashews in hot water for 30 min. Drain.",
         "Blend all items for 2 min, until smooth." ],
       note: "Use a bigger batch for the baked potato bar (recipe 3)." },
     { name: "Slaw and fixings", v: true,
       ing: [
-        [3, "cup", "shredded cabbage"], [0.25, "cup", "chopped cilantro"], [2, "tbsp", "lime juice"], [0.5, "tsp", "salt"],
+        [3, "cup", "shredded cabbage", {gpc: 70}], [0.25, "cup", "chopped cilantro"], [2, "tbsp", "lime juice"], [0.5, "tsp", "salt"],
         [3, "", "ripe [avocado|avocados] (for guacamole)"], [15, "", "corn tortillas"], [1.5, "cup", "salsa"] ],
       steps: [
         "Toss the cabbage with the cilantro, lime juice, and salt.",
         "Mash the avocados with a squeeze of lime and a pinch of salt.",
         "Warm the tortillas in a dry skillet, 30 sec per side." ] },
     { name: "Cheese", v: false,
-      ing: [ [1.5, "cup", "shredded cheese"] ],
+      ing: [ [1.5, "cup", "shredded cheese", {gpc: 113}] ],
       steps: [ "Put the cheese in a bowl on the side." ] }
   ]
 },
@@ -164,13 +177,13 @@ const RECIPES = [
   blurb: "Cook one batch of pasta. Split it into two pots: vegan cashew sauce and dairy cheddar sauce.",
   sections: [
     { name: "Pasta (shared)", v: true,
-      ing: [ [1, "lb", "elbow macaroni (egg-free)"] ],
+      ing: [ [1, "lb", "elbow macaroni (egg-free)", {gpc: 113}] ],
       steps: [
         "Cook the macaroni in salted water until al dente. Drain.",
         "Split it into 2 pots, half in each." ] },
     { name: "Vegan cashew sauce", v: true,
       ing: [
-        [1, "cup", "raw cashews"], [1.25, "cup", "unsweetened plant milk"], [0.25, "cup", "nutritional yeast"],
+        [1, "cup", "raw cashews", {gpc: 140}], [1.25, "cup", "unsweetened plant milk"], [0.25, "cup", "nutritional yeast", {gpc: 60}],
         [1, "tbsp", "lemon juice"], [1, "tsp", "salt"], [0.5, "tsp", "garlic powder"],
         [0.5, "tsp", "mustard powder"], [0.25, "tsp", "turmeric"] ],
       steps: [
@@ -180,8 +193,8 @@ const RECIPES = [
         "Fold in one pot of pasta." ] },
     { name: "Dairy cheddar sauce", v: false,
       ing: [
-        [2, "tbsp", "butter"], [2, "tbsp", "flour"], [1.5, "cup", "milk"],
-        [2, "cup", "shredded sharp cheddar (8 oz)"], [0.5, "tsp", "mustard powder"], [0.5, "tsp", "salt"] ],
+        [2, "tbsp", "butter", {gpc: 227}], [2, "tbsp", "flour", {gpc: 120}], [1.5, "cup", "milk"],
+        [2, "cup", "shredded sharp cheddar", {gpc: 113}], [0.5, "tsp", "mustard powder"], [0.5, "tsp", "salt"] ],
       steps: [
         "Melt the butter in a pot on medium. Whisk in the flour. Cook 1 min.",
         "Slowly whisk in the milk. Cook 5 min, until it coats a spoon.",
@@ -189,7 +202,7 @@ const RECIPES = [
         "Fold in the other pot of pasta." ] },
     { name: "Toppings", v: true,
       ing: [
-        [1, "lb", "broccoli florets"], [1, "tbsp", "oil"], [0.5, "tsp", "salt"],
+        [1, "lb", "broccoli florets", {gpc: 91}], [1, "tbsp", "oil"], [0.5, "tsp", "salt"],
         [1, "cup", "crispy fried onions"] ],
       steps: [
         "Heat the oven to 400°F.",
@@ -222,10 +235,10 @@ const RECIPES = [
       ing: [ [1, "lb", "ground beef"], [1, "tbsp", "chili powder"], [0.5, "tsp", "cumin"], [0.5, "tsp", "salt"] ],
       steps: [ "Brown the beef with the spices. Drain the fat. Serve it as a topping." ] },
     { name: "Vegan toppings", v: true,
-      ing: [ [1, "lb", "broccoli florets"], [1, "cup", "vegan sour cream or cashew crema"], [6, "", "scallions, sliced"] ],
+      ing: [ [1, "lb", "broccoli florets", {gpc: 91}], [1, "cup", "vegan sour cream or cashew crema"], [6, "", "scallions, sliced"] ],
       steps: [ "Steam the broccoli for 5 min.", "Set out all toppings in bowls." ] },
     { name: "Meat and dairy toppings", v: false,
-      ing: [ [1.5, "cup", "shredded cheddar"], [0.5, "cup", "bacon bits"] ],
+      ing: [ [1.5, "cup", "shredded cheddar", {gpc: 113}], [0.5, "cup", "bacon bits"] ],
       steps: [ "Set out in bowls. Keep the spoons separate." ] }
   ]
 },
@@ -281,7 +294,7 @@ const RECIPES = [
         "Add the BBQ sauce and water. Simmer 20 min. Mash as it softens." ] },
     { name: "Pulled pork", v: false,
       ing: [
-        [3, "lb", "pork shoulder"], [2, "tbsp", "brown sugar"], [1, "tbsp", "paprika"], [2, "tsp", "salt"],
+        [3, "lb", "pork shoulder"], [2, "tbsp", "brown sugar", {gpc: 213}], [1, "tbsp", "paprika"], [2, "tsp", "salt"],
         [1, "tsp", "garlic powder"], [1, "tsp", "pepper"], [0.5, "cup", "water (oven method only)"], [1, "cup", "BBQ sauce"] ],
       steps: [
         "Rub the pork with the brown sugar, paprika, salt, garlic powder, and pepper.",
@@ -289,11 +302,11 @@ const RECIPES = [
         "Oven: cover in a Dutch oven with the water. Bake at 300°F for 4 hours.",
         "Shred the pork. Mix with the BBQ sauce." ] },
     { name: "Slaw", v: true,
-      ing: [ [4, "cup", "shredded cabbage"], [0.33, "cup", "vegan mayo"], [2, "tbsp", "apple cider vinegar"], [1, "tbsp", "sugar"], [0.5, "tsp", "salt"] ],
+      ing: [ [4, "cup", "shredded cabbage", {gpc: 70}], [0.33, "cup", "vegan mayo"], [2, "tbsp", "apple cider vinegar"], [1, "tbsp", "sugar", {gpc: 200}], [0.5, "tsp", "salt"] ],
       steps: [ "Mix all items. Chill until you serve." ] },
     { name: "Vegan cornbread", v: true,
       ing: [
-        [1, "cup", "cornmeal"], [1, "cup", "flour"], [0.25, "cup", "sugar"], [1, "tbsp", "baking powder"], [0.5, "tsp", "salt"],
+        [1, "cup", "cornmeal", {gpc: 150}], [1, "cup", "flour", {gpc: 120}], [0.25, "cup", "sugar", {gpc: 200}], [1, "tbsp", "baking powder"], [0.5, "tsp", "salt"],
         [1, "cup", "unsweetened plant milk"], [0.33, "cup", "oil"], [0.25, "cup", "unsweetened applesauce"], [1, "tbsp", "apple cider vinegar"] ],
       steps: [
         "Heat the oven to 400°F. Grease a 9-inch square pan.",
@@ -352,7 +365,7 @@ const RECIPES = [
         "Remove the bay leaf. Keep the milk warm and covered." ] },
     { name: "Pasta", v: false,
       ing: [
-        [9, "oz", "dried cavatappi pasta"], [2, "tsp", "kosher salt"], [null, "", "cold water, just enough to cover the pasta"] ],
+        [9, "oz", "dried cavatappi pasta", {gpc: 85}], [2, "tsp", "kosher salt"], [null, "", "cold water, just enough to cover the pasta"] ],
       steps: [
         "Put the pasta and salt in a 3-quart saucepan. Add just enough cold water to cover.",
         "Bring to a boil on medium-high. Stir often. Cook until the pasta is just barely al dente.",
@@ -360,9 +373,9 @@ const RECIPES = [
         "Keep ½ cup of the pasta water and let it cool." ] },
     { name: "Cheese sauce", v: false,
       ing: [
-        [1.5, "tbsp", "unsalted butter"], [3, "tbsp", "all-purpose flour"], [1.5, "tsp", "sweet paprika"],
+        [1.5, "tbsp", "unsalted butter", {gpc: 227}], [3, "tbsp", "all-purpose flour", {gpc: 120}], [1.5, "tsp", "sweet paprika"],
         [1, "", "large [egg|eggs]"], [0.5, "cup", "reserved pasta cooking water, cooled"],
-        [5, "oz", "sharp cheddar (not aged), freshly grated"], [5, "oz", "Monterey Jack, freshly grated"],
+        [5, "oz", "sharp cheddar (not aged), freshly grated", {gpc: 113}], [5, "oz", "Monterey Jack, freshly grated", {gpc: 113}],
         [1, "tsp", "freshly ground white pepper"] ],
       steps: [
         "Melt the butter in a 3-quart saucepan on medium-low. Whisk in the flour.",
@@ -379,8 +392,8 @@ const RECIPES = [
       note: "Use a 9×13-inch dish for 8 servings. Use a smaller dish for fewer, or 2 dishes for more than 12. The source gives the butter and flour as 23 g each. The tablespoon amounts are my conversion." },
     { name: "Topping and bake", v: false,
       ing: [
-        [3, "tbsp", "unsalted butter, melted"], [1, "cup", "panko breadcrumbs"], [0.5, "tsp", "kosher salt"],
-        [3, "oz", "Monterey Jack, freshly grated"] ],
+        [3, "tbsp", "unsalted butter, melted", {gpc: 227}], [1, "cup", "panko breadcrumbs", {gpc: 50}], [0.5, "tsp", "kosher salt"],
+        [3, "oz", "Monterey Jack, freshly grated", {gpc: 113}] ],
       steps: [
         "Melt the butter in a 10-inch skillet on medium. Add the panko and salt.",
         "Toast, stirring often, about 3 min, until golden brown.",
@@ -394,6 +407,9 @@ const RECIPES = [
 /* ---------- STATE ---------- */
 let servings = BASE;
 let onlyVegan = false;
+let units = "us";      // "us" or "metric"
+let dual = true;       // show a second measure (weight or volume) next to the main one
+try { units = localStorage.getItem("units") === "metric" ? "metric" : "us"; dual = localStorage.getItem("dual") !== "0"; } catch (e) {}
 const PRESETS = [2, 4, 6, 8, 12];
 
 /* ---------- FORMAT ---------- */
@@ -411,14 +427,76 @@ function fmt(n, countItem) {
 function plural(item, shown) {
   return item.replace(/\[([^|\]]+)\|([^\]]+)\]/g, (_, s, p) => shown <= 1 ? s : p);
 }
-function ingHTML([q, unit, item], base) {
-  if (q === null) return `<li>${plural(item, 2)}</li>`;
+/* ---------- UNITS ---------- */
+const ML_CUP = 240, G_OZ = 28.35, G_LB = 453.6;
+const VOL_CUPS = { cup: 1, tbsp: 1 / 16, tsp: 1 / 48 };   // volume units, in cups
+const WT_G = { oz: G_OZ, lb: G_LB, g: 1 };                  // weight units, in grams
+const GLYPH = { "⅛": 1/8, "¼": 1/4, "⅓": 1/3, "⅜": 3/8, "½": 1/2, "⅝": 5/8, "⅔": 2/3, "¾": 3/4, "⅞": 7/8 };
+const roundTo = (n, step) => Math.round(n / step) * step;
+function fmtG(g) {
+  if (g >= 1000) return (Math.round(g / 10) / 100) + " kg";
+  return (g < 50 ? Math.round(g) : roundTo(g, 5)) + " g";
+}
+function fmtMl(ml) {
+  if (ml >= 1000) return (Math.round(ml / 100) / 10) + " L";
+  return Math.max(5, ml < 100 ? roundTo(ml, 5) : roundTo(ml, 10)) + " mL";
+}
+function fmtOz(g) {
+  const oz = g / G_OZ;
+  if (oz >= 16) return fmt(roundTo(oz / 16, 0.25)) + " lb";
+  return fmt(roundTo(oz, oz < 4 ? 0.25 : 0.5)) + " oz";
+}
+function fmtCups(c) { return c < 0.25 ? fmt(c * 16) + " tbsp" : fmt(c) + (c > 1 ? " cups" : " cup"); }
+function toQty(s) {
+  let n = 0;
+  for (const ch of s) if (GLYPH[ch]) n += GLYPH[ch];
+  const m = s.match(/^\d+(?:\.\d+)?/);
+  return m ? n + parseFloat(m[0]) : n;
+}
+// Main measure of an ingredient, as text.
+function amount(scaled, unit, shown) {
+  if (unit === "") return fmt(scaled, true);
+  if (units === "metric") {
+    if (unit === "cup") return fmtMl(scaled * ML_CUP);
+    if (WT_G[unit]) return fmtG(scaled * WT_G[unit]);
+  } else if (unit === "g") return fmtOz(scaled);
+  return fmt(scaled) + " " + (unit === "cup" && shown > 1 ? "cups" : unit);
+}
+// Second measure: weight for a volume unit, volume for a weight unit. gpc = grams per cup.
+function alt(scaled, unit, gpc) {
+  if (!gpc || !dual) return "";
+  if (VOL_CUPS[unit]) {
+    const g = scaled * VOL_CUPS[unit] * gpc;
+    if (g < 14) return "";
+    return units === "metric" ? fmtG(g) : fmtOz(g);
+  }
+  if (WT_G[unit]) {
+    const cups = scaled * WT_G[unit] / gpc;
+    return units === "metric" ? fmtMl(cups * ML_CUP) : fmtCups(cups);
+  }
+  return "";
+}
+// Convert amounts written inside text (steps, notes, item names) when Metric is on.
+function conv(t) {
+  if (units !== "metric") return t;
+  const c = f => Math.round((f - 32) * 5 / 9);
+  const cTemp = f => f >= 250 ? roundTo(c(f), 5) : c(f);
+  return t
+    .replace(/(\d+)(?:–(\d+))?°F/g, (_, a, b) => b ? `${cTemp(+a)}–${cTemp(+b)}°C` : `${cTemp(+a)}°C`)
+    .replace(/(\d+)×(\d+)-inch/g, (_, a, b) => `${Math.round(a * 2.54)}×${Math.round(b * 2.54)} cm`)
+    .replace(/(\d+)-inch/g, (_, a) => `${Math.round(a * 2.54)} cm`)
+    .replace(/(\d+)-quart/g, (_, a) => `${(a * 0.946).toFixed(1)} L`)
+    .replace(/(\d+(?:\.\d+)?) oz\b/g, (_, a) => fmtG(a * G_OZ))
+    .replace(/((?:\d+)?[¼½¾⅓⅔⅛⅜⅝⅞]|\d+(?:\.\d+)?) cups?\b/g, (_, a) => fmtMl(toQty(a) * ML_CUP));
+}
+
+function ingHTML([q, unit, item, opts], base) {
+  if (q === null) return `<li>${conv(plural(item, 2))}</li>`;
   const scaled = q * servings / base;
   const shown = Math.round(scaled * 8) / 8;
-  const qty = fmt(scaled, unit === "");
-  const u = unit ? " " + (unit === "cup" && shown > 1 ? "cups" : unit) : "";
   const val = unit === "" ? Math.max(0.5, Math.round(scaled * 2) / 2) : shown;
-  return `<li><span class="q">${qty}${u}</span> ${plural(item, val)}</li>`;
+  const a = alt(scaled, unit, opts && opts.gpc);
+  return `<li><span class="q">${amount(scaled, unit, shown)}</span>${a ? ` <span class="alt">(about ${a})</span>` : ""} ${conv(plural(item, val))}</li>`;
 }
 
 /* ---------- RENDER ---------- */
@@ -440,7 +518,7 @@ function renderMain() {
   const i = RECIPES.findIndex(x => x.id === r);
   if (i < 0) {
     $("#main").innerHTML = `<h2>Dinner recipes</h2>
-      <p class="blurb">Pick a recipe. Use the controls at the top to change servings or hide non-vegan parts. Click any ingredient or step to cross it off.</p>
+      <p class="blurb">Pick a recipe. Use the controls at the top to change servings, switch between US and metric units, or hide non-vegan parts. "Dual units" shows a weight next to a volume, such as "1 cup (about 4 oz) flour". Click any ingredient or step to cross it off.</p>
       <div class="grid">${RECIPES.map((x, k) => `<a class="card" href="#${x.id}"><b>${k + 1}. ${x.title}</b><small>${x.blurb}</small></a>`).join("")}</div>`;
     return;
   }
@@ -454,8 +532,8 @@ function renderMain() {
     (secs.length ? "" : `<p class="note">This recipe has no vegan version. Switch the filter to Everything.</p>`) +
     secs.map(s => `<section class="sec"><h3>${s.name} ${badge(s.v)}</h3>
       <h4>Ingredients</h4><ul class="ing">${s.ing.map(i => ingHTML(i, base)).join("")}</ul>
-      <h4>Steps</h4><ol class="steps">${s.steps.map(t => `<li>${t}</li>`).join("")}</ol>
-      ${s.note ? `<p class="note">${s.note}</p>` : ""}</section>`).join("") +
+      <h4>Steps</h4><ol class="steps">${s.steps.map(t => `<li>${conv(t)}</li>`).join("")}</ol>
+      ${s.note ? `<p class="note">${conv(s.note)}</p>` : ""}</section>`).join("") +
     `<div class="pager"><span>${prev ? `<a href="#${prev.id}">&larr; ${prev.title}</a>` : ""}</span><span>${next ? `<a href="#${next.id}">${next.title} &rarr;</a>` : ""}</span></div>`;
 }
 
@@ -463,6 +541,8 @@ function renderCtl() {
   $("#srv").textContent = servings;
   $("#presets").innerHTML = PRESETS.map(n => `<button data-n="${n}" class="${n === servings ? "on" : ""}">${n}</button>`).join("");
   document.querySelectorAll("#filter button").forEach(b => b.classList.toggle("on", (b.dataset.f === "vegan") === onlyVegan));
+  document.querySelectorAll("#units button").forEach(b => b.classList.toggle("on", b.dataset.u === units));
+  document.querySelectorAll("#dual button").forEach(b => b.classList.toggle("on", (b.dataset.a === "1") === dual));
 }
 
 function render() { renderCtl(); renderNav(); renderMain(); }
@@ -472,6 +552,8 @@ $("#dec").onclick = () => { servings = Math.max(1, servings - 1); render(); };
 $("#inc").onclick = () => { servings = Math.min(40, servings + 1); render(); };
 $("#presets").onclick = e => { const n = e.target.dataset.n; if (n) { servings = +n; render(); } };
 $("#filter").onclick = e => { const f = e.target.dataset.f; if (f) { onlyVegan = f === "vegan"; render(); } };
+$("#units").onclick = e => { const u = e.target.dataset.u; if (u) { units = u; try { localStorage.setItem("units", u); } catch (x) {} render(); } };
+$("#dual").onclick = e => { const a = e.target.dataset.a; if (a) { dual = a === "1"; try { localStorage.setItem("dual", a); } catch (x) {} render(); } };
 $("#main").onclick = e => { const li = e.target.closest("li"); if (li) li.classList.toggle("done"); };
 window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
 render();
