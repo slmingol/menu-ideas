@@ -20,7 +20,9 @@ The page has:
 
 ## View it
 
-- Deployed: `http://docker-host-01:8080/menu-ideas/`
+- Deployed, direct: `http://docker-host-01:8080/menu-ideas/`
+- Deployed, LAN: `https://home2.lamolabs.org/menu-ideas.html`
+- Deployed, WAN: `https://home2.svcs.lamolabs.com/menu-ideas.html` (needs a login)
 - Local: open `index.html` in a browser. No server and no internet are needed.
 
 ## Change a recipe
